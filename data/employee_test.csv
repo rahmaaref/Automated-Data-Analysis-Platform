@@ -1,0 +1,12 @@
+EmployeeID,Department,Education,Salary,Experience,Skills,Performance
+101,IT,Bachelor,15000,2,Python;SQL,Good
+102,HR,Master,20000,5,Communication;Excel,Excellent
+103,Finance,Bachelor,18000,3,Excel;Accounting,Good
+104,IT,PhD,35000,10,Python;Java,Excellent
+105,HR,Bachelor,,1,Communication,Average
+106,Finance,Master,22000,6,SQL;Accounting,Good
+107,IT,Master,25000,7,Python;SQL,Excellent
+108,Sales,Bachelor,12000,2,Communication;Excel,Average
+109,Sales,Master,19000,4,Excel;SQL,Good
+110,IT,Bachelor,100000,8,Python;Java;SQL,Excellent
+109,Sales,Master,19000,4,Excel;SQL,Good
