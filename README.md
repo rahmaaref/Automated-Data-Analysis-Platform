@@ -361,6 +361,14 @@ Supported methods include:
 - Remove rows containing missing values.
 - Remove selected columns.
 
+For numeric columns, the app recommends a method based on skewness:
+
+| Skewness            | Recommendation |
+|---------------------|----------------|
+| Between -1 and 1    | Mean           |
+| Below -1 or above 1 | Median         |
+
+
 #### 4.7.2 Label Encoding
 
 Converts ordered categorical values into numerical representations using OrdinalEncoder.
@@ -597,6 +605,7 @@ http://localhost:8501
 - **University:** Assiut National University
 - **Faculty:** Computers and Artificial Intelligence
 - **Course:** Software Quality Assurance
+- **Instructor:** Eng. Fares Ahmed
 - **Academic Year:** 2026/2027
 
 ### GitHub Repository
