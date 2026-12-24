@@ -1,15 +1,14 @@
-
 import streamlit as st
 import pandas as pd
 from io import BytesIO
 
 
-def generate_report(df):
+def generate_report(df, quality_summary=None):
 
     overview = pd.DataFrame({
-        "Property": [
-            "Rows",
-            "Columns",
+        "Metric": [
+            "Total Rows",
+            "Total Columns",
             "Missing Values",
             "Duplicate Rows",
             "Numerical Columns",
@@ -18,35 +17,50 @@ def generate_report(df):
         "Value": [
             df.shape[0],
             df.shape[1],
-            df.isna().sum().sum(),
+            df.isnull().sum().sum(),
             df.duplicated().sum(),
             len(df.select_dtypes(include="number").columns),
-            len(df.select_dtypes(
-                include=["object", "category", "string", "bool"]
-            ).columns)
+            len(df.select_dtypes(include=["object", "category", "string", "bool"]).columns)
         ]
     })
 
     column_info = pd.DataFrame({
-        "Column": df.columns,
-        "Data Type": df.dtypes.astype(str).values,
-        "Missing Values": df.isna().sum().values,
-        "Unique Values": df.nunique().values
+        "Data Type": df.dtypes.astype(str),
+        "Missing Values": df.isnull().sum(),
+        "Unique Values": df.nunique()
     })
 
     statistics = df.describe(include="all").round(2)
+
+    quality_html = ""
+
+    if quality_summary is not None:
+        quality_html = (
+            "<h2>Column Quality Summary</h2>"
+            + quality_summary.to_html()
+        )
+
+    report_title = (
+        "Automatic Data Quality Report"
+        if quality_summary is not None
+        else "Data Analysis Report"
+    )
 
     report = f"""
     <!DOCTYPE html>
     <html>
     <head>
         <meta charset="UTF-8">
-        <title>Data Analysis Report</title>
+        <title>{report_title}</title>
 
         <style>
             body {{
-                font-family: Arial;
+                font-family: Arial, sans-serif;
                 margin: 30px;
+            }}
+
+            h1, h2 {{
+                color: #243447;
             }}
 
             table {{
@@ -56,7 +70,7 @@ def generate_report(df):
             }}
 
             th, td {{
-                border: 1px solid #ddd;
+                border: 1px solid #dddddd;
                 padding: 8px;
                 text-align: left;
             }}
@@ -69,13 +83,15 @@ def generate_report(df):
 
     <body>
 
-        <h1>Data Analysis Report</h1>
+        <h1>{report_title}</h1>
 
         <h2>Dataset Overview</h2>
         {overview.to_html(index=False)}
 
+        {quality_html}
+
         <h2>Column Information</h2>
-        {column_info.to_html(index=False)}
+        {column_info.to_html()}
 
         <h2>Descriptive Statistics</h2>
         {statistics.to_html()}
@@ -95,47 +111,46 @@ def show_export(df):
     st.header("Export & Download")
 
     if df.empty:
-        st.warning("The dataset is empty.")
+        st.warning("No data available to export.")
         return
 
-    st.write("Current Dataset")
+    st.subheader("Dataset Preview")
     st.dataframe(df.head(10))
 
-    # 1. CSV Export
+    st.subheader("Download Dataset")
 
-    csv = df.to_csv(index=False).encode("utf-8-sig")
+    # CSV Export
+    csv_data = df.to_csv(index=False).encode("utf-8-sig")
 
     st.download_button(
         label="Download CSV",
-        data=csv,
+        data=csv_data,
         file_name="processed_dataset.csv",
         mime="text/csv"
     )
 
-    # 2. Excel Export
-
-    buffer = BytesIO()
+    # Excel Export
+    excel_buffer = BytesIO()
 
     df.to_excel(
-        buffer,
+        excel_buffer,
         index=False,
         engine="openpyxl"
     )
 
     st.download_button(
         label="Download Excel",
-        data=buffer.getvalue(),
+        data=excel_buffer.getvalue(),
         file_name="processed_dataset.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
 
-    # 3. Analysis Report Export
-
-    report = generate_report(df)
+    # HTML Report Export
+    st.subheader("Download Analysis Report")
 
     st.download_button(
-        label="Download Analysis Report",
-        data=report.encode("utf-8"),
+        label="Download HTML Report",
+        data=generate_report(df),
         file_name="analysis_report.html",
         mime="text/html"
     )
