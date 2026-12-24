@@ -81,8 +81,8 @@ def show_data_cleaning(df):
             "Invalid Values", 
             "Duplicate Detection and Removal",
             "Outlier Detection",
-            "Multi-Response Handling"
-            "Final Cleaning Validation",
+            "Multi-Response Handling",
+            "Final Cleaning Validation"
         ]
     )
 

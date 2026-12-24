@@ -104,7 +104,7 @@ def show_multi_response_handling(df):
 
         return answers
 
-    split_values = original.apply(split_responses)
+    split_values = original.astype("object").apply(split_responses)
 
     # 7. Inspect individual responses
     st.markdown("### Multi-Response Inspection")
