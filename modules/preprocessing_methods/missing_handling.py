@@ -90,6 +90,20 @@ def show_missing_handling(df):
 
         st.dataframe(original.describe())
 
+    # Recommend Mean or Median based on skewness
+    if is_numeric:
+
+        skew = original.skew()
+        
+        if pd.isna(skew):
+            st.info("Not enough values to recommend a method.")
+
+        elif abs(skew) <= 1:
+            st.success(f"Recommended: Mean (skew = {skew:.2f})")
+
+        else:
+            st.success(f"Recommended: Median (skew = {skew:.2f})")
+            
     # 6. Select handling strategy
     st.markdown("### Handling Strategy")
 
